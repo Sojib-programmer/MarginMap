@@ -4,7 +4,7 @@ import { PageHero } from "@/components/marketing";
 import { POSTS } from "@/content/posts";
 import { pageHead } from "@/lib/seo";
 
-export const Route = createFileRoute("/_marketing/blog")({
+export const Route = createFileRoute("/_marketing/blog/")({
   head: () => {
     const base = pageHead({
       path: "/blog",

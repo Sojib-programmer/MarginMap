@@ -10,19 +10,19 @@ import { faqJsonLdScript, pageHead } from "@/lib/seo";
 const FAQ = [
   {
     q: "Is there a free tier?",
-    a: "Yes. Free covers 5 searches a day, up to 3 watchlists and 2 of the 3 marketplace sources, with the evidence drawer on every number. Reseller tooling — the deal calculator, pipeline, alerts and export — starts on Pro.",
+    a: "Yes. Free early access is open now: 5 searches a day, up to 3 watchlists, 2 of the 3 marketplace sources, and — during early access — the reseller tools too: deal calculator, sourcing pipeline and CSV export. No card and no charge today.",
   },
   {
     q: "How is Pro priced?",
-    a: "$9.99 per seat monthly, or $99 a year. We do not price on transaction volume and we never take a percentage of your margin — that would give us an incentive to make optimistic numbers look better than they are.",
+    a: "Pro is planned at $9.99 per seat monthly, or $99 a year, but paid plans are not open yet and payment comes later. Nothing is charged today. We never take a percentage of your margin — that would give us an incentive to make optimistic numbers look better than they are.",
   },
   {
-    q: "What does Business add over Pro?",
-    a: "Up to 5 seats with roles, unlimited watchlists and alerts, 1,000 API calls a month, 90-day history, PDF reports and a shared, append-only workspace activity log.",
+    q: "What will Business add over Pro?",
+    a: "Business is planned, not open yet: up to 5 seats with roles, unlimited watchlists and alerts, 1,000 API calls a month, 90-day history, PDF reports and a shared, append-only workspace activity log.",
   },
   {
     q: "Can I cancel at any time?",
-    a: "Yes, effective at the end of the current billing period. Your saved evaluations, watchlists and pipeline stay readable on the Free tier.",
+    a: "There is nothing to cancel today: paid checkout is not open and no card is charged. When payment opens, the price, billing period and cancellation terms will be shown before any charge.",
   },
   {
     q: "Who can see my sourcing data?",
@@ -34,9 +34,9 @@ export const Route = createFileRoute("/_marketing/pricing")({
   head: () => ({
     ...pageHead({
       path: "/pricing",
-      title: "Pricing — Free, Pro $9.99 and Business plans | MarginMap",
+      title: "Pricing — Free early access, paid plans planned | MarginMap",
       description:
-        "Free product research for buyers, Pro at $9.99 per month for resellers, Business for teams. No transaction fees and no percentage of your margin.",
+        "Free early access is open now, including reseller tools. Pro ($9.99/month planned) and Business are not open yet — payment comes later, no charge today.",
     }),
     scripts: faqJsonLdScript(FAQ),
   }),
@@ -50,8 +50,8 @@ function PricingPage() {
     <>
       <PageHero
         kicker="Pricing"
-        title="Flat pricing, because we should not profit from your optimism"
-        lede="Free for buyers checking a single listing. Flat per-seat subscriptions above that — never a cut of your margin, never a transaction fee, never a volume ladder that punishes a good month."
+        title="Free early access now. Paid plans later."
+        lede="Join free today — reseller tools included during early access, no card, no charge. The paid tiers below are planned prices, not open yet; payment comes later. Never a cut of your margin."
       />
 
       <div className="mx-auto max-w-6xl px-4 py-14">
@@ -85,7 +85,10 @@ function PricingPage() {
                 t.highlight ? "panel border-border-strong p-6 ring-1 ring-primary/40" : "panel p-6"
               }
             >
-              <h2 className="label-meta">{t.name}</h2>
+              <h2 className="label-meta">
+                {t.name}
+                {t.id !== "free" ? " · planned — not open yet" : " · early access open"}
+              </h2>
               <p className="num mt-2 text-3xl font-semibold tracking-tight">
                 {priceLabel(t, interval)}
               </p>
@@ -105,15 +108,15 @@ function PricingPage() {
                 ))}
               </ul>
               <Button asChild className="mt-6 w-full" variant={t.highlight ? "default" : "outline"}>
-                <Link to={t.id === "free" ? "/auth" : "/contact"}>{t.cta}</Link>
+                <Link to="/join">Join free early access</Link>
               </Button>
             </section>
           ))}
         </div>
 
         <p className="mt-4 text-xs text-muted-foreground">
-          Paid plans are activated by our team while self-serve checkout is being finished — we will
-          not charge a card through a flow we have not fully tested.
+          Paid plans are planned, not open yet. Payment comes later — there is no checkout and no
+          charge today. Early-access accounts keep the free reseller tools they signed up with.
         </p>
 
         <section className="mt-14 max-w-3xl">

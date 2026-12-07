@@ -18,7 +18,6 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as MarketingIndexRouteImport } from './routes/_marketing.index'
 import { Route as MarketingAboutRouteImport } from './routes/_marketing.about'
-import { Route as MarketingBlogRouteImport } from './routes/_marketing.blog'
 import { Route as MarketingCanonicalProductIdentityRouteImport } from './routes/_marketing.canonical-product-identity'
 import { Route as MarketingConditionGradingRouteImport } from './routes/_marketing.condition-grading'
 import { Route as MarketingContactRouteImport } from './routes/_marketing.contact'
@@ -50,6 +49,7 @@ import { Route as AppSearchRouteImport } from './routes/app.search'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppWatchlistsRouteImport } from './routes/app.watchlists'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
+import { Route as MarketingBlogIndexRouteImport } from './routes/_marketing.blog.index'
 import { Route as MarketingBlogSlugRouteImport } from './routes/_marketing.blog.$slug'
 import { Route as AppVariantIdRouteImport } from './routes/app.variant.$id'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
@@ -101,11 +101,6 @@ const MarketingIndexRoute = MarketingIndexRouteImport.update({
 const MarketingAboutRoute = MarketingAboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => MarketingRoute,
-} as any)
-const MarketingBlogRoute = MarketingBlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
   getParentRoute: () => MarketingRoute,
 } as any)
 const MarketingCanonicalProductIdentityRoute =
@@ -270,10 +265,15 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MarketingBlogIndexRoute = MarketingBlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => MarketingRoute,
+} as any)
 const MarketingBlogSlugRoute = MarketingBlogSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => MarketingBlogRoute,
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => MarketingRoute,
 } as any)
 const AppVariantIdRoute = AppVariantIdRouteImport.update({
   id: '/variant/$id',
@@ -316,7 +316,6 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/about': typeof MarketingAboutRoute
-  '/blog': typeof MarketingBlogRouteWithChildren
   '/canonical-product-identity': typeof MarketingCanonicalProductIdentityRoute
   '/condition-grading': typeof MarketingConditionGradingRoute
   '/contact': typeof MarketingContactRoute
@@ -350,6 +349,7 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/blog/$slug': typeof MarketingBlogSlugRoute
   '/app/variant/$id': typeof AppVariantIdRoute
+  '/blog/': typeof MarketingBlogIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/refresh/$source': typeof ApiPublicRefreshSourceRoute
   '/api/public/v1/products': typeof ApiPublicV1ProductsRoute
@@ -363,7 +363,6 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/about': typeof MarketingAboutRoute
-  '/blog': typeof MarketingBlogRouteWithChildren
   '/canonical-product-identity': typeof MarketingCanonicalProductIdentityRoute
   '/condition-grading': typeof MarketingConditionGradingRoute
   '/contact': typeof MarketingContactRoute
@@ -398,6 +397,7 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/blog/$slug': typeof MarketingBlogSlugRoute
   '/app/variant/$id': typeof AppVariantIdRoute
+  '/blog': typeof MarketingBlogIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/refresh/$source': typeof ApiPublicRefreshSourceRoute
   '/api/public/v1/products': typeof ApiPublicV1ProductsRoute
@@ -414,7 +414,6 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_marketing/about': typeof MarketingAboutRoute
-  '/_marketing/blog': typeof MarketingBlogRouteWithChildren
   '/_marketing/canonical-product-identity': typeof MarketingCanonicalProductIdentityRoute
   '/_marketing/condition-grading': typeof MarketingConditionGradingRoute
   '/_marketing/contact': typeof MarketingContactRoute
@@ -449,6 +448,7 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_marketing/blog/$slug': typeof MarketingBlogSlugRoute
   '/app/variant/$id': typeof AppVariantIdRoute
+  '/_marketing/blog/': typeof MarketingBlogIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/refresh/$source': typeof ApiPublicRefreshSourceRoute
   '/api/public/v1/products': typeof ApiPublicV1ProductsRoute
@@ -466,7 +466,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/.well-known/oauth-protected-resource'
     | '/about'
-    | '/blog'
     | '/canonical-product-identity'
     | '/condition-grading'
     | '/contact'
@@ -500,6 +499,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/blog/$slug'
     | '/app/variant/$id'
+    | '/blog/'
     | '/api/public/payments/webhook'
     | '/api/public/refresh/$source'
     | '/api/public/v1/products'
@@ -513,7 +513,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/.well-known/oauth-protected-resource'
     | '/about'
-    | '/blog'
     | '/canonical-product-identity'
     | '/condition-grading'
     | '/contact'
@@ -548,6 +547,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/blog/$slug'
     | '/app/variant/$id'
+    | '/blog'
     | '/api/public/payments/webhook'
     | '/api/public/refresh/$source'
     | '/api/public/v1/products'
@@ -563,7 +563,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/.well-known/oauth-protected-resource'
     | '/_marketing/about'
-    | '/_marketing/blog'
     | '/_marketing/canonical-product-identity'
     | '/_marketing/condition-grading'
     | '/_marketing/contact'
@@ -598,6 +597,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/_marketing/blog/$slug'
     | '/app/variant/$id'
+    | '/_marketing/blog/'
     | '/api/public/payments/webhook'
     | '/api/public/refresh/$source'
     | '/api/public/v1/products'
@@ -684,13 +684,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof MarketingAboutRouteImport
-      parentRoute: typeof MarketingRoute
-    }
-    '/_marketing/blog': {
-      id: '/_marketing/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof MarketingBlogRouteImport
       parentRoute: typeof MarketingRoute
     }
     '/_marketing/canonical-product-identity': {
@@ -910,12 +903,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_marketing/blog/': {
+      id: '/_marketing/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof MarketingBlogIndexRouteImport
+      parentRoute: typeof MarketingRoute
+    }
     '/_marketing/blog/$slug': {
       id: '/_marketing/blog/$slug'
-      path: '/$slug'
+      path: '/blog/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof MarketingBlogSlugRouteImport
-      parentRoute: typeof MarketingBlogRoute
+      parentRoute: typeof MarketingRoute
     }
     '/app/variant/$id': {
       id: '/app/variant/$id'
@@ -962,21 +962,8 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface MarketingBlogRouteChildren {
-  MarketingBlogSlugRoute: typeof MarketingBlogSlugRoute
-}
-
-const MarketingBlogRouteChildren: MarketingBlogRouteChildren = {
-  MarketingBlogSlugRoute: MarketingBlogSlugRoute,
-}
-
-const MarketingBlogRouteWithChildren = MarketingBlogRoute._addFileChildren(
-  MarketingBlogRouteChildren,
-)
-
 interface MarketingRouteChildren {
   MarketingAboutRoute: typeof MarketingAboutRoute
-  MarketingBlogRoute: typeof MarketingBlogRouteWithChildren
   MarketingCanonicalProductIdentityRoute: typeof MarketingCanonicalProductIdentityRoute
   MarketingConditionGradingRoute: typeof MarketingConditionGradingRoute
   MarketingContactRoute: typeof MarketingContactRoute
@@ -995,11 +982,12 @@ interface MarketingRouteChildren {
   MarketingSourcingWorkflowRoute: typeof MarketingSourcingWorkflowRoute
   MarketingTermsRoute: typeof MarketingTermsRoute
   MarketingIndexRoute: typeof MarketingIndexRoute
+  MarketingBlogSlugRoute: typeof MarketingBlogSlugRoute
+  MarketingBlogIndexRoute: typeof MarketingBlogIndexRoute
 }
 
 const MarketingRouteChildren: MarketingRouteChildren = {
   MarketingAboutRoute: MarketingAboutRoute,
-  MarketingBlogRoute: MarketingBlogRouteWithChildren,
   MarketingCanonicalProductIdentityRoute:
     MarketingCanonicalProductIdentityRoute,
   MarketingConditionGradingRoute: MarketingConditionGradingRoute,
@@ -1020,6 +1008,8 @@ const MarketingRouteChildren: MarketingRouteChildren = {
   MarketingSourcingWorkflowRoute: MarketingSourcingWorkflowRoute,
   MarketingTermsRoute: MarketingTermsRoute,
   MarketingIndexRoute: MarketingIndexRoute,
+  MarketingBlogSlugRoute: MarketingBlogSlugRoute,
+  MarketingBlogIndexRoute: MarketingBlogIndexRoute,
 }
 
 const MarketingRouteWithChildren = MarketingRoute._addFileChildren(

@@ -72,8 +72,8 @@ export function FaqBlock({ items }: { items: { q: string; a: string }[] }) {
 }
 
 export function CTABand({
-  title = "Run one product through it",
-  body = "Open the workspace, search in plain language, and open the evidence drawer on the first number you doubt.",
+  title = "Check one item before you buy it",
+  body = "Run the free profit calculator first — no sign-up. Then join free early access to save evaluations, watchlists and your sourcing pipeline.",
 }: {
   title?: string;
   body?: string;
@@ -84,9 +84,12 @@ export function CTABand({
       <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">{body}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Button asChild>
-          <Link to="/auth">
-            Open the workspace <ArrowRight className="size-4" />
+          <Link to="/fee-calculator">
+            Check profit free <ArrowRight className="size-4" />
           </Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link to="/join">Join free early access</Link>
         </Button>
         <Button asChild variant="outline">
           <Link to="/methodology">Read the methodology</Link>

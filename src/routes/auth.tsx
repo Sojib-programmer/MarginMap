@@ -20,10 +20,18 @@ function safeNext(value: unknown): string | undefined {
   return value;
 }
 
+type AuthMode = "signin" | "signup" | "forgot" | "reset";
+
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { next?: string; mode?: "signup" | "signin" } => {
+  validateSearch: (s: Record<string, unknown>): { next?: string; mode?: AuthMode } => {
     const next = safeNext(s["next"]);
-    const mode = s["mode"] === "signup" ? "signup" : s["mode"] === "signin" ? "signin" : undefined;
+    const mode =
+      s["mode"] === "signup" ||
+      s["mode"] === "signin" ||
+      s["mode"] === "forgot" ||
+      s["mode"] === "reset"
+        ? s["mode"]
+        : undefined;
     return { ...(next ? { next } : {}), ...(mode ? { mode } : {}) };
   },
   head: () => ({
@@ -48,8 +56,9 @@ function AuthPage() {
     if (next) window.location.href = next;
     else navigate({ to: "/app" });
   };
-  const [mode, setMode] = useState<"signin" | "signup">(initialMode ?? "signin");
+  const [mode, setMode] = useState<AuthMode>(initialMode ?? "signin");
   const [pendingVerification, setPendingVerification] = useState<string | null>(null);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -79,49 +88,80 @@ function AuthPage() {
   };
 
   useEffect(() => {
+    // A password-recovery link creates a session; never bounce it to /app
+    // before the new password is set.
+    if (mode === "reset" || mode === "forgot") return;
     if (!loading && session) {
       if (next) window.location.href = next;
       else navigate({ to: "/app" });
     }
-  }, [loading, session, navigate, next]);
+  }, [loading, session, navigate, next, mode]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     // An email flow must never be attributed to a stale OAuth attempt.
     clearOAuthIntent();
     setBusy(true);
-    const fn =
-      mode === "signin"
-        ? supabase.auth.signInWithPassword({ email, password })
-        : supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              emailRedirectTo: next
-                ? `${window.location.origin}${next}`
-                : `${window.location.origin}/app`,
-            },
-          });
-    const { data, error } = await fn;
-    setBusy(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    if (mode === "signup") {
-      trackSignUp("email");
-      if (!data.session) {
-        // Email confirmation is on: there is no session yet, so /app would
-        // bounce straight back here. Tell the visitor what to do instead.
-        setPendingVerification(email);
-        toast.success("Check your inbox to confirm your email.");
+    try {
+      if (mode === "forgot") {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/auth?mode=reset`,
+        });
+        if (error) {
+          toast.error(error.message);
+          return;
+        }
+        // Same message whether or not the account exists.
+        setResetNotice(
+          "If an account exists for that email, a password-reset link is on its way. Open it promptly — a newer link replaces an older one.",
+        );
         return;
       }
-      toast.success("Account created. You're signed in.");
-    } else {
-      trackLogin("email");
+      if (mode === "reset") {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) {
+          toast.error(error.message);
+          return;
+        }
+        setPassword("");
+        toast.success("Password updated. You're signed in.");
+        afterSignIn();
+        return;
+      }
+      const fn =
+        mode === "signin"
+          ? supabase.auth.signInWithPassword({ email, password })
+          : supabase.auth.signUp({
+              email,
+              password,
+              options: {
+                emailRedirectTo: next
+                  ? `${window.location.origin}${next}`
+                  : `${window.location.origin}/app`,
+              },
+            });
+      const { data, error } = await fn;
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      if (mode === "signup") {
+        trackSignUp("email");
+        if (!data.session) {
+          // Email confirmation is on: there is no session yet, so /app would
+          // bounce straight back here. Tell the visitor what to do instead.
+          setPendingVerification(email);
+          toast.success("Check your inbox to confirm your email.");
+          return;
+        }
+        toast.success("Account created. You're signed in.");
+      } else {
+        trackLogin("email");
+      }
+      afterSignIn();
+    } finally {
+      setBusy(false);
     }
-    afterSignIn();
   };
 
   if (pendingVerification) {
@@ -154,74 +194,144 @@ function AuthPage() {
         <BrandLogo size={36} priority />
 
         <h1 className="mt-5 text-2xl font-semibold tracking-tight">
-          {mode === "signin" ? "Sign in to MarginMap" : "Create your workspace"}
+          {mode === "signin"
+            ? "Sign in to MarginMap"
+            : mode === "signup"
+              ? "Create your workspace"
+              : mode === "forgot"
+                ? "Reset your password"
+                : "Set a new password"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Watchlists, deal evaluations and research reports are private to your account.
+          {mode === "forgot"
+            ? "Enter your account email and we will send a password-reset link."
+            : mode === "reset"
+              ? "Choose a new password for your account."
+              : "Watchlists, deal evaluations and research reports are private to your account."}
         </p>
 
-        <div className="mt-6 space-y-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
-            disabled={oauthBusy !== null}
-            onClick={() => signInWith("google")}
-          >
-            {oauthBusy === "google" ? "Opening Google…" : "Continue with Google"}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
-            disabled={oauthBusy !== null}
-            onClick={() => signInWith("apple")}
-          >
-            {oauthBusy === "apple" ? "Opening Apple…" : "Continue with Apple"}
-          </Button>
-        </div>
+        {resetNotice ? (
+          <p className="mt-4 rounded-md border border-border bg-surface p-3 text-sm text-muted-foreground">
+            {resetNotice}
+          </p>
+        ) : null}
 
-        <div className="my-5 flex items-center gap-3">
-          <span className="h-px flex-1 bg-border" />
-          <span className="label-meta">or continue with email</span>
-          <span className="h-px flex-1 bg-border" />
-        </div>
+        {mode === "reset" && !loading && !session ? (
+          <p className="mt-4 rounded-md border border-border bg-surface p-3 text-sm text-muted-foreground">
+            This reset link is missing or expired. Request a new one below.
+          </p>
+        ) : null}
 
-        <form onSubmit={submit} className="space-y-3">
-          <div>
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-            />
-          </div>
-          <div>
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === "signin" ? "current-password" : "new-password"}
-            />
-          </div>
-          <Button type="submit" className="w-full" disabled={busy}>
-            {busy ? "Working…" : mode === "signin" ? "Sign in" : "Create account"}
+        {mode === "signin" || mode === "signup" ? (
+          <>
+            <div className="mt-6 space-y-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                disabled={oauthBusy !== null}
+                onClick={() => signInWith("google")}
+              >
+                {oauthBusy === "google" ? "Opening Google…" : "Continue with Google"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                disabled={oauthBusy !== null}
+                onClick={() => signInWith("apple")}
+              >
+                {oauthBusy === "apple" ? "Opening Apple…" : "Continue with Apple"}
+              </Button>
+            </div>
+
+            <div className="my-5 flex items-center gap-3">
+              <span className="h-px flex-1 bg-border" />
+              <span className="label-meta">or continue with email</span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+          </>
+        ) : null}
+
+        <form onSubmit={submit} className="mt-6 space-y-3">
+          {mode !== "reset" ? (
+            <div>
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+              />
+            </div>
+          ) : null}
+          {mode !== "forgot" ? (
+            <div>
+              <Label htmlFor="password">{mode === "reset" ? "New password" : "Password"}</Label>
+              <Input
+                id="password"
+                type="password"
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={mode === "signin" ? "current-password" : "new-password"}
+              />
+            </div>
+          ) : null}
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={busy || (mode === "reset" && !loading && !session)}
+          >
+            {busy
+              ? "Working…"
+              : mode === "signin"
+                ? "Sign in"
+                : mode === "signup"
+                  ? "Create account"
+                  : mode === "forgot"
+                    ? "Send reset link"
+                    : "Set new password"}
           </Button>
         </form>
 
-        <button
-          className="mt-4 text-sm text-primary underline"
-          onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-        >
-          {mode === "signin" ? "Need an account? Sign up" : "Already have an account? Sign in"}
-        </button>
+        <div className="mt-4 flex flex-col items-start gap-2">
+          {mode === "signin" ? (
+            <>
+              <button
+                type="button"
+                className="text-sm text-primary underline"
+                onClick={() => {
+                  setResetNotice(null);
+                  setMode("forgot");
+                }}
+              >
+                Forgot password?
+              </button>
+              <button
+                type="button"
+                className="text-sm text-primary underline"
+                onClick={() => setMode("signup")}
+              >
+                Need an account? Sign up
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="text-sm text-primary underline"
+              onClick={() => {
+                setResetNotice(null);
+                setMode("signin");
+              }}
+            >
+              Back to sign in
+            </button>
+          )}
+        </div>
 
         <Disclaimer className="mt-8" />
       </div>

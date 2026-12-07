@@ -2,15 +2,16 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
 import { CTABand, PageHero } from "@/components/marketing";
+import { calculateProfit } from "@/lib/profit-calculator";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/_marketing/fee-calculator")({
   head: () =>
     pageHead({
       path: "/fee-calculator",
-      title: "Marketplace Fee Calculator (eBay, Amazon, Shopify) — MarginMap",
+      title: "Reselling Profit Calculator (eBay, Amazon, Shopify) — MarginMap",
       description:
-        "Estimate marketplace fees and net proceeds for eBay, Amazon, and Shopify sales. Adjust the fee rate to your category and see payout, total fees, and break-even price.",
+        "Free reselling profit calculator: marketplace fees, promoted listings, shipping, packaging, tax and returns reserve — true profit, margin, ROI and break-even buy price. No sign-up.",
     }),
   component: FeeCalculatorPage,
 });
@@ -48,96 +49,172 @@ const MARKETPLACES: MarketplacePreset[] = [
 ];
 
 const fmt = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+const fmtPct = (n: number) => `${n.toFixed(1)}%`;
 
-function CalculatorCard({ preset }: { preset: MarketplacePreset }) {
-  const [salePrice, setSalePrice] = useState("100");
-  const [shippingCharged, setShippingCharged] = useState("0");
-  const [ratePct, setRatePct] = useState(String(preset.defaultRatePct));
-  const [fixedFee, setFixedFee] = useState(String(preset.fixedFee));
+const inputCls =
+  "w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary";
 
-  const result = useMemo(() => {
-    const price = parseFloat(salePrice) || 0;
-    const ship = parseFloat(shippingCharged) || 0;
-    const rate = (parseFloat(ratePct) || 0) / 100;
-    const fixed = parseFloat(fixedFee) || 0;
-    const base = price + ship;
-    const fees = base * rate + fixed;
-    const net = base - fees;
-    const breakEven = rate < 1 ? fixed / (1 - rate) : 0;
-    return { fees, net, breakEven, base };
-  }, [salePrice, shippingCharged, ratePct, fixedFee]);
+function MoneyField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="block text-xs text-muted-foreground">
+      {label}
+      <input
+        type="number"
+        min="0"
+        inputMode="decimal"
+        className={inputCls}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </label>
+  );
+}
 
-  const inputCls =
-    "w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary";
+function ProfitCalculator() {
+  const [presetId, setPresetId] = useState("ebay");
+  const preset = MARKETPLACES.find((m) => m.id === presetId) as MarketplacePreset;
+  const [salePrice, setSalePrice] = useState("180");
+  const [shippingCharged, setShippingCharged] = useState("12");
+  const [purchaseCost, setPurchaseCost] = useState("100");
+  const [shippingPaid, setShippingPaid] = useState("10");
+  const [packagingOther, setPackagingOther] = useState("2");
+  const [taxCollected, setTaxCollected] = useState("0");
+  const [ratePct, setRatePct] = useState("13.6");
+  const [fixedFee, setFixedFee] = useState("0.3");
+  const [promotedPct, setPromotedPct] = useState("0");
+  const [returnsReservePct, setReturnsReservePct] = useState("0");
+
+  const selectPreset = (next: MarketplacePreset) => {
+    setPresetId(next.id);
+    setRatePct(String(next.defaultRatePct));
+    setFixedFee(String(next.fixedFee));
+  };
+
+  const result = useMemo(
+    () =>
+      calculateProfit({
+        salePrice: parseFloat(salePrice) || 0,
+        shippingCharged: parseFloat(shippingCharged) || 0,
+        purchaseCost: parseFloat(purchaseCost) || 0,
+        shippingPaid: parseFloat(shippingPaid) || 0,
+        packagingOther: parseFloat(packagingOther) || 0,
+        taxCollected: parseFloat(taxCollected) || 0,
+        marketplaceFeePct: parseFloat(ratePct) || 0,
+        fixedFee: parseFloat(fixedFee) || 0,
+        promotedPct: parseFloat(promotedPct) || 0,
+        returnsReservePct: parseFloat(returnsReservePct) || 0,
+      }),
+    [
+      salePrice,
+      shippingCharged,
+      purchaseCost,
+      shippingPaid,
+      packagingOther,
+      taxCollected,
+      ratePct,
+      fixedFee,
+      promotedPct,
+      returnsReservePct,
+    ],
+  );
+
+  const outputs: { label: string; value: string; strong?: boolean }[] = [
+    { label: "Total fees", value: fmt(result.totalFees) },
+    { label: "Net payout", value: fmt(result.netPayout) },
+    { label: "True profit", value: fmt(result.trueProfit), strong: true },
+    { label: "Margin", value: fmtPct(result.marginPct) },
+    { label: "ROI on cost", value: fmtPct(result.roiPct) },
+    { label: "Break-even buy price", value: fmt(result.breakEvenBuyPrice) },
+    {
+      label: "Break-even sale price",
+      value: result.breakEvenSalePrice === null ? "—" : fmt(result.breakEvenSalePrice),
+    },
+  ];
 
   return (
-    <section aria-labelledby={`${preset.id}-heading`} className="panel p-5">
-      <h2 id={`${preset.id}-heading`} className="text-sm font-semibold">
-        {preset.name} fee calculator
+    <section aria-labelledby="profit-calculator-heading" className="panel p-5">
+      <h2 id="profit-calculator-heading" className="text-sm font-semibold">
+        {preset.name} profit calculator
       </h2>
-      <p className="mt-1 text-xs text-muted-foreground">{preset.note}</p>
+      <div
+        className="mt-3 inline-flex rounded-md border border-border p-1"
+        role="group"
+        aria-label="Marketplace"
+      >
+        {MARKETPLACES.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            onClick={() => selectPreset(m)}
+            aria-pressed={presetId === m.id}
+            className={
+              presetId === m.id
+                ? "rounded-sm bg-primary px-3 py-1 text-xs font-medium text-primary-foreground"
+                : "rounded-sm px-3 py-1 text-xs font-medium text-muted-foreground"
+            }
+          >
+            {m.name}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">{preset.note}</p>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <label className="block text-xs text-muted-foreground">
-          Sale price (USD)
-          <input
-            type="number"
-            min="0"
-            inputMode="decimal"
-            className={inputCls}
-            value={salePrice}
-            onChange={(e) => setSalePrice(e.target.value)}
-          />
-        </label>
-        <label className="block text-xs text-muted-foreground">
-          Shipping charged to buyer (USD)
-          <input
-            type="number"
-            min="0"
-            inputMode="decimal"
-            className={inputCls}
-            value={shippingCharged}
-            onChange={(e) => setShippingCharged(e.target.value)}
-          />
-        </label>
-        <label className="block text-xs text-muted-foreground">
-          Fee rate (%)
-          <input
-            type="number"
-            min="0"
-            inputMode="decimal"
-            className={inputCls}
-            value={ratePct}
-            onChange={(e) => setRatePct(e.target.value)}
-          />
-        </label>
-        <label className="block text-xs text-muted-foreground">
-          Fixed per-order fee (USD)
-          <input
-            type="number"
-            min="0"
-            inputMode="decimal"
-            className={inputCls}
-            value={fixedFee}
-            onChange={(e) => setFixedFee(e.target.value)}
-          />
-        </label>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <MoneyField label="Sale price (USD)" value={salePrice} onChange={setSalePrice} />
+        <MoneyField
+          label="Shipping charged to buyer (USD)"
+          value={shippingCharged}
+          onChange={setShippingCharged}
+        />
+        <MoneyField label="Purchase cost (USD)" value={purchaseCost} onChange={setPurchaseCost} />
+        <MoneyField
+          label="Shipping you paid (USD)"
+          value={shippingPaid}
+          onChange={setShippingPaid}
+        />
+        <MoneyField
+          label="Packaging / other costs (USD)"
+          value={packagingOther}
+          onChange={setPackagingOther}
+        />
+        <MoneyField
+          label="Tax collected from buyer (USD, fee base only)"
+          value={taxCollected}
+          onChange={setTaxCollected}
+        />
+        <MoneyField label="Marketplace fee (%)" value={ratePct} onChange={setRatePct} />
+        <MoneyField label="Fixed per-order fee (USD)" value={fixedFee} onChange={setFixedFee} />
+        <MoneyField label="Promoted listings (%)" value={promotedPct} onChange={setPromotedPct} />
+        <MoneyField
+          label="Returns reserve (% of sale + shipping charged)"
+          value={returnsReservePct}
+          onChange={setReturnsReservePct}
+        />
       </div>
 
-      <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-border pt-4 text-sm">
-        <div>
-          <dt className="label-meta">Total fees</dt>
-          <dd className="num mt-1 font-semibold">{fmt(result.fees)}</dd>
-        </div>
-        <div>
-          <dt className="label-meta">Net payout</dt>
-          <dd className="num mt-1 font-semibold">{fmt(result.net)}</dd>
-        </div>
-        <div>
-          <dt className="label-meta">Break-even</dt>
-          <dd className="num mt-1 font-semibold">{fmt(result.breakEven)}</dd>
-        </div>
+      <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm sm:grid-cols-3 lg:grid-cols-4">
+        {outputs.map((o) => (
+          <div key={o.label}>
+            <dt className="label-meta">{o.label}</dt>
+            <dd className={`num mt-1 font-semibold ${o.strong ? "text-primary" : ""}`}>
+              {o.value}
+            </dd>
+          </div>
+        ))}
       </dl>
+      <p className="mt-3 text-xs text-muted-foreground">
+        True profit is what remains after marketplace and promoted fees, your purchase cost,
+        shipping you paid, packaging and a returns reserve. Tax collected from the buyer is not
+        revenue — it only enlarges the amount fees are charged on.
+      </p>
     </section>
   );
 }
@@ -146,25 +223,22 @@ function FeeCalculatorPage() {
   return (
     <>
       <PageHero
-        kicker="Free tool"
-        title="Marketplace fee calculator"
-        lede="Estimate what a sale on eBay, Amazon, or Shopify actually pays out after marketplace fees. Adjust the rate to match your category, then carry the number into a full MarginMap evaluation."
+        kicker="Free tool · no sign-up"
+        title="Reselling profit calculator"
+        lede="Check the real profit before you buy stock: sale price minus marketplace fees, promoted listings, shipping, packaging and returns. See margin, ROI and the highest buy price that still breaks even."
       />
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-14">
-        {MARKETPLACES.map((m) => (
-          <CalculatorCard key={m.id} preset={m} />
-        ))}
+        <ProfitCalculator />
         <p className="text-sm text-muted-foreground">
           Rates shown are typical published figures and change over time — verify against the
-          marketplace's current rate card before making a buying decision. MarginMap automates this
-          calculation per offer with landed cost, sold-comps analysis, and a Buy / Watch / Pass
-          verdict. See{" "}
+          marketplace's current rate card before making a buying decision. MarginMap adds landed
+          cost, sold-comps analysis, and a Buy / Watch / Pass verdict per item. See{" "}
           <Link to="/marketplace-fees" className="text-primary underline-offset-2 hover:underline">
             how marketplace fees work
           </Link>{" "}
           or{" "}
-          <Link to="/pricing" className="text-primary underline-offset-2 hover:underline">
-            view pricing
+          <Link to="/join" className="text-primary underline-offset-2 hover:underline">
+            join free early access
           </Link>
           .
         </p>

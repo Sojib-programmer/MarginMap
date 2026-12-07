@@ -123,22 +123,22 @@ const HOME_TIERS = [
   {
     name: "Pro",
     price: "$9.99",
-    cadence: "per seat / month",
-    body: "Unlimited searches, reseller mode, deal calculator, alerts and CSV export.",
+    cadence: "planned per seat / month — not open yet",
+    body: "Planned: unlimited searches, reseller mode, deal calculator, alerts and CSV export. Reseller tools are free during early access.",
     highlight: true,
   },
   {
     name: "Business",
     price: "$49.99",
-    cadence: "per seat / month",
-    body: "Up to 5 seats with roles, unlimited alerts, API access and 90-day history.",
+    cadence: "planned per seat / month — not open yet",
+    body: "Planned: up to 5 seats with roles, unlimited alerts, API access and 90-day history.",
     highlight: false,
   },
   {
     name: "Enterprise",
     price: "Custom",
-    cadence: "contact sales",
-    body: "Unlimited seats and API, custom integrations, SSO and an uptime SLA.",
+    cadence: "planned — not open yet",
+    body: "Planned: unlimited seats and API, custom integrations, SSO and an uptime SLA.",
     highlight: false,
   },
 ];
@@ -159,14 +159,12 @@ function Landing() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link to="/auth">
-                Open the workspace <ArrowRight className="size-4" />
+              <Link to="/fee-calculator">
+                Check profit free <ArrowRight className="size-4" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link to="/app/search" search={{ q: "full-frame mirrorless under $2000" }}>
-                See a sample search
-              </Link>
+              <Link to="/join">Join free early access</Link>
             </Button>
           </div>
 
@@ -271,8 +269,8 @@ function Landing() {
       <section className="mx-auto max-w-6xl px-4 py-10">
         <h2 className="text-2xl font-semibold tracking-tight">Plans</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Flat per-seat pricing. We never take a percentage of your margin — that would reward
-          optimistic numbers.
+          Free early access is open now. Paid plans are planned, not open yet — payment comes later
+          and there is no charge today. We never take a percentage of your margin.
         </p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {HOME_TIERS.map((t) => (
@@ -287,7 +285,7 @@ function Landing() {
                 variant={t.highlight ? "default" : "outline"}
                 className="mt-4"
               >
-                <Link to="/pricing">See what is included</Link>
+                <Link to="/join">Join free early access</Link>
               </Button>
             </div>
           ))}

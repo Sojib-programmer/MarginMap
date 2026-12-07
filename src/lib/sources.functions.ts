@@ -4,12 +4,14 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { enforceRateLimit, forbidden, requireWorkspace } from "@/lib/quota.server";
 
-/** Adapter readiness, safe to show in the UI: names of missing secrets only. */
-export const getConnectorStatus = createServerFn({ method: "GET" }).handler(async () => {
-  const { adapterStatus } = await import("@/lib/connectors/registry.server");
-  const marketplaces = ["amazon", "ebay", "shopify", "manual", "other", "comps"];
-  return marketplaces.map((m) => ({ marketplace: m, ...adapterStatus(m) }));
-});
+/** Adapter readiness for signed-in users: names of missing secrets only. */
+export const getConnectorStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+    const { adapterStatus } = await import("@/lib/connectors/registry.server");
+    const marketplaces = ["amazon", "ebay", "shopify", "manual", "other", "comps"];
+    return marketplaces.map((m) => ({ marketplace: m, ...adapterStatus(m) }));
+  });
 
 /**
  * Runs a source refresh on demand.
