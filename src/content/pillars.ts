@@ -368,7 +368,7 @@ export const PILLARS: Pillar[] = [
       {
         heading: "Breakeven is a decision tool",
         body: [
-          "Every evaluation reports the maximum purchase price at which the deal still clears your target margin. That single number converts a research session into a negotiating position: you know your walk-away figure before you make an offer.",
+          "Every evaluation reports the zero-profit break-even purchase price: the maximum you can pay before the deal stops making money. That single number converts a research session into a negotiating position: you know your walk-away figure before you make an offer.",
         ],
       },
       {

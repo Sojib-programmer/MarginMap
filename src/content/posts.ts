@@ -76,7 +76,7 @@ export const POSTS: Post[] = [
       {
         heading: "Do the math before you buy, not after you sell",
         body: [
-          "The sellers who consistently make money treat fees as an input to the buy decision, not a surprise at payout time. MarginMap's fee calculator takes the sale price, category, shipping arrangement, and ad rate, and returns the net payout and breakeven purchase price — the maximum you can pay to source the item and still hit your target margin. Run the number first; the listing you do not buy is often the best trade you make.",
+          "The sellers who consistently make money treat fees as an input to the buy decision, not a surprise at payout time. MarginMap's public calculator takes the sale price, shipping, your costs, a marketplace preset or manual fee percentage, promoted rate and returns reserve, and returns net payout, true profit and the zero-profit break-even buy price — the maximum you can pay before the deal stops making money. Run the number first; the listing you do not buy is often the best trade you make.",
         ],
       },
     ],

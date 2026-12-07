@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { CTABand, PageHero } from "@/components/marketing";
 import { calculateProfit } from "@/lib/profit-calculator";
@@ -98,33 +98,19 @@ function ProfitCalculator() {
     setFixedFee(String(next.fixedFee));
   };
 
-  const result = useMemo(
-    () =>
-      calculateProfit({
-        salePrice: parseFloat(salePrice) || 0,
-        shippingCharged: parseFloat(shippingCharged) || 0,
-        purchaseCost: parseFloat(purchaseCost) || 0,
-        shippingPaid: parseFloat(shippingPaid) || 0,
-        packagingOther: parseFloat(packagingOther) || 0,
-        taxCollected: parseFloat(taxCollected) || 0,
-        marketplaceFeePct: parseFloat(ratePct) || 0,
-        fixedFee: parseFloat(fixedFee) || 0,
-        promotedPct: parseFloat(promotedPct) || 0,
-        returnsReservePct: parseFloat(returnsReservePct) || 0,
-      }),
-    [
-      salePrice,
-      shippingCharged,
-      purchaseCost,
-      shippingPaid,
-      packagingOther,
-      taxCollected,
-      ratePct,
-      fixedFee,
-      promotedPct,
-      returnsReservePct,
-    ],
-  );
+  const numbers = {
+    salePrice: parseFloat(salePrice) || 0,
+    shippingCharged: parseFloat(shippingCharged) || 0,
+    purchaseCost: parseFloat(purchaseCost) || 0,
+    shippingPaid: parseFloat(shippingPaid) || 0,
+    packagingOther: parseFloat(packagingOther) || 0,
+    taxCollected: parseFloat(taxCollected) || 0,
+    marketplaceFeePct: parseFloat(ratePct) || 0,
+    fixedFee: parseFloat(fixedFee) || 0,
+    promotedPct: parseFloat(promotedPct) || 0,
+    returnsReservePct: parseFloat(returnsReservePct) || 0,
+  };
+  const result = calculateProfit(numbers);
 
   const outputs: { label: string; value: string; strong?: boolean }[] = [
     { label: "Total fees", value: fmt(result.totalFees) },
@@ -137,6 +123,19 @@ function ProfitCalculator() {
       label: "Break-even sale price",
       value: result.breakEvenSalePrice === null ? "—" : fmt(result.breakEvenSalePrice),
     },
+  ];
+
+  const waterfall: { label: string; value: number; strong?: boolean }[] = [
+    { label: "Sale price + shipping charged", value: result.grossProceeds },
+    { label: "Marketplace fees", value: -result.marketplaceFees },
+    { label: "Promoted listings", value: -result.promotedFees },
+    { label: "Fixed per-order fee", value: -result.fixedFee },
+    { label: "Returns reserve", value: -result.returnsReserve },
+    { label: "Net payout", value: result.netPayout, strong: true },
+    { label: "Purchase cost", value: -numbers.purchaseCost },
+    { label: "Shipping you paid", value: -numbers.shippingPaid },
+    { label: "Packaging / other", value: -numbers.packagingOther },
+    { label: "True profit", value: result.trueProfit, strong: true },
   ];
 
   return (
@@ -210,6 +209,28 @@ function ProfitCalculator() {
           </div>
         ))}
       </dl>
+
+      <div className="mt-5 border-t border-border pt-4">
+        <p className="text-sm">
+          <span className="label-meta">Calculator verdict</span>{" "}
+          <strong className="text-primary">{result.verdict}</strong>
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {result.verdictReason} From your entered numbers only — not sold-comps evidence.
+        </p>
+        <dl className="mt-3 space-y-1 text-sm">
+          {waterfall.map((line) => (
+            <div key={line.label} className="flex items-baseline justify-between gap-4">
+              <dt className={line.strong ? "font-semibold" : "text-muted-foreground"}>
+                {line.label}
+              </dt>
+              <dd className={`num ${line.strong ? "font-semibold text-primary" : ""}`}>
+                {line.value < 0 ? `−${fmt(Math.abs(line.value))}` : fmt(line.value)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
       <p className="mt-3 text-xs text-muted-foreground">
         True profit is what remains after marketplace and promoted fees, your purchase cost,
         shipping you paid, packaging and a returns reserve. Tax collected from the buyer is not

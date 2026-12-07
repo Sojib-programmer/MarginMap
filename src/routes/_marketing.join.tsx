@@ -13,7 +13,7 @@ const FAQ = [
   },
   {
     q: "Is the catalogue live marketplace data?",
-    a: "Not yet. The built-in catalogue is a curated sample while live marketplace sources are being connected. The paste-a-listing calculator works on any item you bring, and every figure shows its source, timestamp and confidence.",
+    a: "Not yet. The built-in catalogue is a curated sample while live marketplace sources are being connected. The public calculator uses figures you enter yourself; paste-a-listing evaluation is inside the workspace after free sign-up.",
   },
   {
     q: "What happens after the first 100 accounts?",
@@ -63,7 +63,7 @@ const INCLUDED = [
   "Landed cost: item, shipping, tax and marketplace fees in one figure",
   "Completed-sale comps: median, range and expected resale price",
   "Net profit, ROI and a Buy / Watch / Pass verdict",
-  "Paste an eBay or Amazon listing and evaluate it directly",
+  "In the workspace, paste an eBay or Amazon listing and evaluate it directly",
   "Sourcing pipeline and watchlists with target prices",
   "CSV export and 30 days of history",
 ];
@@ -105,8 +105,8 @@ function JoinPage() {
         </ul>
         <p className="mt-6 text-sm text-muted-foreground">
           Limits on the free plan: 5 searches a day, 3 watchlists, no price alerts. The built-in
-          catalogue is a curated sample while live marketplace sources are being connected — the
-          calculator works on any listing you paste.
+          catalogue is a curated sample while live marketplace sources are being connected. The
+          public calculator is manual-entry only; it does not paste or fetch a listing.
         </p>
       </section>
 

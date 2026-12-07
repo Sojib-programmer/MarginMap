@@ -54,6 +54,35 @@ describe("calculateProfit", () => {
     expect(result.breakEvenSalePrice).toBeNull();
   });
 
+  it("gives a Buy verdict and reconciling waterfall for a strong deal", () => {
+    const result = calculateProfit({
+      salePrice: 120,
+      shippingCharged: 8,
+      purchaseCost: 55,
+      shippingPaid: 9,
+      packagingOther: 3,
+      taxCollected: 0,
+      marketplaceFeePct: 13.25,
+      fixedFee: 0.3,
+      promotedPct: 2,
+      returnsReservePct: 3,
+    });
+    expect(result.trueProfit).toBeCloseTo(37.34, 2);
+    expect(result.verdict).toBe("Buy");
+    expect(
+      result.grossProceeds -
+        result.marketplaceFees -
+        result.promotedFees -
+        result.fixedFee -
+        result.returnsReserve,
+    ).toBeCloseTo(result.netPayout, 6);
+  });
+
+  it("gives Watch for thin profit and Pass for a loss", () => {
+    expect(calculateProfit({ ...base, purchaseCost: 150 }).verdict).toBe("Watch");
+    expect(calculateProfit({ ...base, purchaseCost: 170 }).verdict).toBe("Pass");
+  });
+
   it("sanitizes negative and non-finite inputs to zero", () => {
     const result = calculateProfit({
       ...base,
