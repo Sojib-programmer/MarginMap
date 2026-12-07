@@ -68,7 +68,8 @@ function DevelopersPage() {
         <section>
           <h2 className="text-xl font-semibold tracking-tight">MCP server</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Streamable HTTP endpoint. Clients discover the authorization server from the
+            Streamable HTTP endpoint. MCP is included with free early access, subject to your
+            workspace role and plan limits. Clients discover the authorization server from the
             protected-resource metadata, then send you through a MarginMap consent screen.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -125,8 +126,9 @@ function DevelopersPage() {
         <section>
           <h2 className="text-xl font-semibold tracking-tight">REST API</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Key-based REST API for Business and Enterprise workspaces. Create keys in the in-app API
-            console; each key is scoped to one workspace and shown once.
+            Key-based REST API is planned for Business and Enterprise workspaces; paid plans are not
+            open yet. When enabled, keys are created in the in-app API console, scoped to one
+            workspace and shown once.
           </p>
           <div className="mt-4 grid gap-2">
             <Endpoint label="Base URL" value={`${SITE_URL}/api/public/v1`} />

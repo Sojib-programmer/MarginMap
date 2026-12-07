@@ -51,6 +51,7 @@ import { Route as AppWatchlistsRouteImport } from './routes/app.watchlists'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as MarketingBlogIndexRouteImport } from './routes/_marketing.blog.index'
 import { Route as MarketingBlogSlugRouteImport } from './routes/_marketing.blog.$slug'
+import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as AppVariantIdRouteImport } from './routes/app.variant.$id'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicRefreshSourceRouteImport } from './routes/api/public/refresh.$source'
@@ -275,6 +276,11 @@ const MarketingBlogSlugRoute = MarketingBlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => MarketingRoute,
 } as any)
+const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
+  id: '/api/public/health',
+  path: '/api/public/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppVariantIdRoute = AppVariantIdRouteImport.update({
   id: '/variant/$id',
   path: '/variant/$id',
@@ -348,6 +354,7 @@ export interface FileRoutesByFullPath {
   '/app/': typeof AppIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/blog/$slug': typeof MarketingBlogSlugRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/app/variant/$id': typeof AppVariantIdRoute
   '/blog/': typeof MarketingBlogIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -396,6 +403,7 @@ export interface FileRoutesByTo {
   '/app': typeof AppIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/blog/$slug': typeof MarketingBlogSlugRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/app/variant/$id': typeof AppVariantIdRoute
   '/blog': typeof MarketingBlogIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -447,6 +455,7 @@ export interface FileRoutesById {
   '/app/': typeof AppIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_marketing/blog/$slug': typeof MarketingBlogSlugRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/app/variant/$id': typeof AppVariantIdRoute
   '/_marketing/blog/': typeof MarketingBlogIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -498,6 +507,7 @@ export interface FileRouteTypes {
     | '/app/'
     | '/.lovable/oauth/consent'
     | '/blog/$slug'
+    | '/api/public/health'
     | '/app/variant/$id'
     | '/blog/'
     | '/api/public/payments/webhook'
@@ -546,6 +556,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/.lovable/oauth/consent'
     | '/blog/$slug'
+    | '/api/public/health'
     | '/app/variant/$id'
     | '/blog'
     | '/api/public/payments/webhook'
@@ -596,6 +607,7 @@ export interface FileRouteTypes {
     | '/app/'
     | '/.lovable/oauth/consent'
     | '/_marketing/blog/$slug'
+    | '/api/public/health'
     | '/app/variant/$id'
     | '/_marketing/blog/'
     | '/api/public/payments/webhook'
@@ -614,6 +626,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicRefreshSourceRoute: typeof ApiPublicRefreshSourceRoute
   ApiPublicV1ProductsRoute: typeof ApiPublicV1ProductsRoute
@@ -917,6 +930,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketingBlogSlugRouteImport
       parentRoute: typeof MarketingRoute
     }
+    '/api/public/health': {
+      id: '/api/public/health'
+      path: '/api/public/health'
+      fullPath: '/api/public/health'
+      preLoaderRoute: typeof ApiPublicHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app/variant/$id': {
       id: '/app/variant/$id'
       path: '/variant/$id'
@@ -1062,6 +1082,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicRefreshSourceRoute: ApiPublicRefreshSourceRoute,
   ApiPublicV1ProductsRoute: ApiPublicV1ProductsRoute,

@@ -1,5 +1,5 @@
 import { BrandLogo } from "@/components/brand-logo";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -57,6 +57,15 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [oauthBusy, setOauthBusy] = useState<"google" | "apple" | null>(null);
+
+  useEffect(() => {
+    document.title =
+      mode === "signup"
+        ? "Create account — MarginMap"
+        : mode === "forgot" || mode === "reset"
+          ? "Reset password — MarginMap"
+          : "Sign in — MarginMap";
+  }, [mode]);
 
   const signInWith = async (provider: "google" | "apple") => {
     setOauthBusy(provider);
@@ -201,7 +210,9 @@ function AuthPage() {
             ? "Enter your account email and we will send a password-reset link."
             : mode === "reset"
               ? "Choose a new password for your account."
-              : "Watchlists, deal evaluations and research reports are private to your account."}
+              : mode === "signup"
+                ? "Free early access. No card, no charge today."
+                : "Watchlists, deal evaluations and research reports are private to your account."}
         </p>
 
         {resetNotice ? (
@@ -273,6 +284,9 @@ function AuthPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete={mode === "signin" ? "current-password" : "new-password"}
               />
+              {mode !== "signin" ? (
+                <p className="mt-1 text-xs text-muted-foreground">Use at least 8 characters.</p>
+              ) : null}
             </div>
           ) : null}
           <Button
@@ -327,6 +341,19 @@ function AuthPage() {
           )}
         </div>
 
+        {mode === "signup" ? (
+          <p className="mt-4 text-xs text-muted-foreground">
+            By creating an account you agree to the{" "}
+            <Link to="/terms" className="text-primary underline">
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link to="/privacy" className="text-primary underline">
+              Privacy
+            </Link>
+            .
+          </p>
+        ) : null}
         <Disclaimer className="mt-8" />
       </div>
     </div>

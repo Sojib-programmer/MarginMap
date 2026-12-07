@@ -62,7 +62,7 @@ function StepVerdict() {
 export const HOME_FAQ = [
   {
     q: "Where does the data come from?",
-    a: "Registered sources with stated refresh policies. Every record shown carries its source name, retrieval timestamp and match confidence in the evidence drawer.",
+    a: "Today the built-in catalogue is a curated sample, not live marketplace data. Live connectors are not enabled yet; sample records are labelled, and the public calculator uses figures you enter yourself.",
   },
   {
     q: "Is market value based on active listings?",
@@ -167,6 +167,10 @@ function Landing() {
               <Link to="/join">Join free early access</Link>
             </Button>
           </div>
+          <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
+            Honest status: the built-in catalogue is a curated sample, not live marketplace data.
+            The free calculator is manual-entry and gives a verdict from your numbers only.
+          </p>
 
           <StatStrip
             className="mt-12 sm:grid-cols-4"

@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-import { useState } from "react";
 
 import { FaqBlock, PageHero } from "@/components/marketing";
 import { Button } from "@/components/ui/button";
@@ -10,7 +9,7 @@ import { faqJsonLdScript, pageHead } from "@/lib/seo";
 const FAQ = [
   {
     q: "Is there a free tier?",
-    a: "Yes. Free early access is open now: 5 searches a day, up to 3 watchlists, 2 of the 3 marketplace sources, and — during early access — the reseller tools too: deal calculator, sourcing pipeline and CSV export. No card and no charge today.",
+    a: "Yes. Free early access is open now: 5 searches a day, up to 3 watchlists, 2 of the 3 marketplace sources, and — during early access — the reseller tools too: deal calculator, sourcing pipeline and CSV export. No card and no charge today. The first 100 early-access accounts keep those reseller tools after paid plans open; free limits still apply.",
   },
   {
     q: "How is Pro priced?",
@@ -44,7 +43,7 @@ export const Route = createFileRoute("/_marketing/pricing")({
 });
 
 function PricingPage() {
-  const [interval, setInterval] = useState<"monthly" | "annual">("monthly");
+  const interval = "monthly" as const;
 
   return (
     <>
@@ -55,29 +54,7 @@ function PricingPage() {
       />
 
       <div className="mx-auto max-w-6xl px-4 py-14">
-        <div
-          className="inline-flex rounded-md border border-border p-1"
-          role="group"
-          aria-label="Billing interval"
-        >
-          {(["monthly", "annual"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => setInterval(option)}
-              aria-pressed={interval === option}
-              className={
-                interval === option
-                  ? "rounded-sm bg-primary px-3 py-1 text-xs font-medium text-primary-foreground"
-                  : "rounded-sm px-3 py-1 text-xs font-medium text-muted-foreground"
-              }
-            >
-              {option === "monthly" ? "Monthly" : "Annual"}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-6 grid gap-4 lg:grid-cols-4">
+        <div className="grid gap-4 lg:grid-cols-4">
           {PRICING.map((t) => (
             <section
               key={t.id}
@@ -92,12 +69,7 @@ function PricingPage() {
               <p className="num mt-2 text-3xl font-semibold tracking-tight">
                 {priceLabel(t, interval)}
               </p>
-              <p className="text-xs text-muted-foreground">
-                {cadenceLabel(t, interval)}
-                {interval === "annual" && t.annualSavingsPct
-                  ? ` · save ${t.annualSavingsPct}%`
-                  : ""}
-              </p>
+              <p className="text-xs text-muted-foreground">{cadenceLabel(t, interval)}</p>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t.tagline}</p>
               <ul className="mt-5 space-y-2">
                 {t.features.map((f) => (
