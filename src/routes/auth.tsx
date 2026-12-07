@@ -12,13 +12,7 @@ import { Label } from "@/components/ui/label";
 import { useSession } from "@/hooks/use-session";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
-
-/** Only same-origin relative paths may be used as a post-sign-in destination. */
-function safeNext(value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-  if (!value.startsWith("/") || value.startsWith("//")) return undefined;
-  return value;
-}
+import { safeNext } from "@/lib/auth-next";
 
 type AuthMode = "signin" | "signup" | "forgot" | "reset";
 

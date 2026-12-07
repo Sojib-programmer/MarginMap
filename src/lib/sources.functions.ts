@@ -4,6 +4,35 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { enforceRateLimit, forbidden, requireWorkspace } from "@/lib/quota.server";
 
+const workspaceInput = z.object({ workspaceId: z.string().uuid() });
+
+/**
+ * Data-source provenance for a workspace member. Direct authenticated reads
+ * on data_sources are revoked by migration; this is the only read path.
+ */
+export const listDataSources = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => workspaceInput.parse(data))
+  .handler(async ({ data, context }) => {
+    await requireWorkspace(context.supabase, context.userId, data.workspaceId);
+    await enforceRateLimit(
+      context.supabase,
+      `sources:user:${context.userId}`,
+      120,
+      3600,
+      "Data-source loading is rate limited. Try again in an hour.",
+    );
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin
+      .from("data_sources")
+      .select(
+        "id,name,source_type,marketplace,active,is_live,terms_url,attribution_text,refresh_interval_minutes,last_refreshed_at,last_error_at,last_error_text,snapshot_date",
+      )
+      .order("name");
+    if (error) throw new Error(error.message);
+    return rows ?? [];
+  });
+
 /** Adapter readiness for signed-in users: names of missing secrets only. */
 export const getConnectorStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -37,7 +66,8 @@ export const refreshSource = createServerFn({ method: "POST" })
       throw forbidden("Only workspace owners and admins can trigger a source refresh.");
     }
 
-    const { data: source, error: sourceErr } = await context.supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: source, error: sourceErr } = await supabaseAdmin
       .from("data_sources")
       .select("id, name, active")
       .eq("id", data.sourceId)

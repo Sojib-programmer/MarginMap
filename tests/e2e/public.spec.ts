@@ -78,6 +78,34 @@ test.describe("auth gate", () => {
   });
 });
 
+test.describe("auth recovery", () => {
+  test("forgot and reset modes render without an account", async ({ page }) => {
+    await page.goto("/auth?mode=forgot");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/reset|forgot/i);
+    await expect(page.getByLabel(/email/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: /send reset link/i })).toBeVisible();
+
+    await page.goto("/auth?mode=reset");
+    await expect(page.getByText(/missing or expired/i)).toBeVisible();
+  });
+
+  test("open-redirect next values are ignored", async ({ page }) => {
+    await page.goto("/auth?next=https://example.com");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/sign in/i);
+    expect(page.url()).toContain("/auth");
+    expect(new URL(page.url()).hostname).not.toBe("example.com");
+  });
+});
+
+test.describe("profit calculator", () => {
+  test("shows true profit and break-even buy price before signup", async ({ page }) => {
+    await page.goto("/fee-calculator");
+    await expect(page.getByLabel(/purchase cost/i).first()).toBeVisible();
+    await expect(page.getByText(/true profit/i).first()).toBeVisible();
+    await expect(page.getByText(/break-even buy price/i).first()).toBeVisible();
+  });
+});
+
 test.describe("pricing", () => {
   test("advertises the four current tiers and no retired ones", async ({ page }) => {
     await page.goto("/pricing");

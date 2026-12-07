@@ -19,10 +19,11 @@ export const SIGNUP_SEND_TO = "AW-18470665560/7GrKCL_q-oIdENj6v-dE";
 export const OAUTH_INTENT_KEY = "marginmap.oauth_intent";
 export const STORAGE_KEY = "cookie_consent";
 export const RECORD_KEY = "cookie_consent_record";
-export const NOTICE_VERSION = "2026-09-24";
+export const NOTICE_VERSION = "2026-12-07";
 export const NOTICE_TEXT =
-  "MarginMap uses Google Ads cookies to measure whether our ads lead to account sign-ups. Accepting lets Google set advertising cookies and receive sign-up events from this browser. Rejecting keeps them off. You can change this any time via Cookie settings.";
+  "MarginMap uses Google Analytics and Google Ads cookies to understand page use and measure whether our ads lead to account sign-ups. Accepting lets Google set analytics and advertising cookies and receive page and sign-up events from this browser. Rejecting keeps them off. You can change this any time via Cookie settings.";
 export const OPEN_SETTINGS_EVENT = "marginmap:open-cookie-settings";
+export const CONSENT_CHANGE_EVENT = "marginmap:consent-change";
 
 const CONSENT_COUNTRIES = [
   "AT",
@@ -102,6 +103,7 @@ export function updateConsent(decision: "granted" | "denied") {
     ad_storage: decision,
     ad_user_data: decision,
     ad_personalization: decision,
+    analytics_storage: decision,
   });
 }
 
@@ -130,13 +132,14 @@ export function saveConsent(decision: "granted" | "denied") {
     at,
     noticeVersion: NOTICE_VERSION,
     noticeText: NOTICE_TEXT,
-    purposes: ["Ad conversion measurement", "Ad optimisation"],
-    recipients: ["Google Ads"],
+    purposes: ["Analytics measurement", "Ad conversion measurement", "Ad optimisation"],
+    recipients: ["Google Analytics", "Google Ads"],
     history: [...history, { choice: decision, at, noticeVersion: NOTICE_VERSION }],
   };
   localStorage.setItem(RECORD_KEY, JSON.stringify(record));
   localStorage.setItem(STORAGE_KEY, decision);
   updateConsent(decision);
+  window.dispatchEvent(new CustomEvent(CONSENT_CHANGE_EVENT, { detail: decision }));
   if (decision === "granted") void loadGoogleAds();
 }
 

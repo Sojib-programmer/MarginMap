@@ -12,7 +12,7 @@ import { intervalLabel } from "@/lib/freshness";
 import { relativeTime } from "@/lib/format";
 import { planMessage } from "@/hooks/use-workspace-actions";
 import { canManageMembers, useMembership } from "@/lib/membership";
-import { getConnectorStatus, refreshSource } from "@/lib/sources.functions";
+import { getConnectorStatus, listDataSources, refreshSource } from "@/lib/sources.functions";
 
 export const Route = createFileRoute("/app/data-sources")({
   errorComponent: ({ error, reset }) => <RouteError error={error} reset={reset} />,
@@ -51,18 +51,14 @@ function DataSourcesPage() {
   const canRefresh = canManageMembers(membership);
   const runRefresh = useServerFn(refreshSource);
   const connectorStatus = useServerFn(getConnectorStatus);
+  const fetchSources = useServerFn(listDataSources);
 
   const sources = useQuery({
-    queryKey: ["data_sources_detail"],
+    queryKey: ["data_sources_detail", membership?.workspaceId],
+    enabled: !!membership?.workspaceId,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("data_sources")
-        .select(
-          "id,name,source_type,marketplace,active,is_live,terms_url,attribution_text,refresh_interval_minutes,last_refreshed_at,last_error_at,last_error_text,snapshot_date",
-        )
-        .order("name");
-      if (error) throw new Error(error.message);
-      return (data ?? []) as SourceRow[];
+      const rows = await fetchSources({ data: { workspaceId: membership!.workspaceId } });
+      return rows as SourceRow[];
     },
   });
 

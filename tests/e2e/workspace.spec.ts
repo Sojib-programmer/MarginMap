@@ -59,6 +59,25 @@ test.describe("workspace", () => {
     await expect(page.getByRole("button", { name: /delete/i })).toHaveCount(0);
   });
 
+  test("core flow: paste listing, verdict, save evaluation, watchlist", async ({ page }) => {
+    const listingUrl = process.env["E2E_LISTING_URL"];
+    test.skip(!listingUrl, "E2E_LISTING_URL not configured");
+    await page.goto("/app/evaluate");
+    await page.getByLabel(/listing address/i).fill(listingUrl!);
+    await page.getByRole("button", { name: /load listing/i }).click();
+    await expect(page.getByText(/Buy|Watch|Pass/).first()).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("button", { name: /save evaluation/i }).click();
+    await expect(page.getByText(/saved evaluations/i)).toBeVisible({ timeout: 20_000 });
+    await page.goto("/app/search");
+    await page.getByRole("textbox").first().fill("camera under 800");
+    await page.keyboard.press("Enter");
+    const add = page.getByRole("button", { name: /add to watchlist/i }).first();
+    await expect(add).toBeVisible({ timeout: 20_000 });
+    await add.click();
+    await page.goto("/app/watchlists");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
+
   test("signing out returns to the public site", async ({ page }) => {
     await page.goto("/app");
     await page.getByRole("button", { name: /sign out|log out/i }).click();

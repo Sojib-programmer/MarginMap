@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { allowedMarketplaces } from "@/lib/entitlements";
-import { requireWorkspace } from "@/lib/quota.server";
+import { enforceRateLimit, requireWorkspace } from "@/lib/quota.server";
 
 const input = z.object({ workspaceId: z.string().uuid() });
 
@@ -29,17 +29,29 @@ export const loadWorkspaceCatalog = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<RawCatalog> => {
     const { supabase, userId } = context;
     const ws = await requireWorkspace(supabase, userId, data.workspaceId);
+    await enforceRateLimit(
+      supabase,
+      `catalog:user:${userId}`,
+      120,
+      3600,
+      "Catalogue loading is rate limited. Try again in an hour.",
+    );
 
+    // Catalogue economics are server-only: direct authenticated reads on
+    // sale_comps / market_snapshots / data_sources are revoked by migration,
+    // so this workspace-checked function reads via service role and applies
+    // the plan marketplace filter before anything reaches the browser.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [variantsRes, offersRes, compsRes, snapsRes, sourcesRes] = await Promise.all([
-      supabase
+      supabaseAdmin
         .from("product_variants")
         .select(
           "id,title,canonical_key,attributes,gtin,sku_or_mpn,product_id,products(id,canonical_name,slug,description,specs,identity_confidence,brands(name),categories(name,slug))",
         ),
-      supabase.from("offers").select("*").eq("is_active", true),
-      supabase.from("sale_comps").select("*"),
-      supabase.from("market_snapshots").select("*"),
-      supabase.from("data_sources").select("*").eq("active", true),
+      supabaseAdmin.from("offers").select("*").eq("is_active", true),
+      supabaseAdmin.from("sale_comps").select("*"),
+      supabaseAdmin.from("market_snapshots").select("*"),
+      supabaseAdmin.from("data_sources").select("*").eq("active", true),
     ]);
 
     const err =
