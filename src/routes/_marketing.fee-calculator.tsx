@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_marketing/fee-calculator")({
       path: "/fee-calculator",
       title: "Reselling Profit Calculator (eBay, Amazon, Shopify) — MarginMap",
       description:
-        "Free reselling profit calculator: marketplace fees, promoted listings, shipping, packaging, tax and returns reserve — true profit, margin, ROI and break-even buy price. No sign-up.",
+        "Free reselling profit calculator: fees, shipping, packaging and returns — true profit, margin, ROI and break-even buy price. No sign-up.",
     }),
   component: FeeCalculatorPage,
 });
