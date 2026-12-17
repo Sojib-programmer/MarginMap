@@ -1,0 +1,14 @@
+services:
+  - type: cron
+    name: marginmap-source-refresh
+    runtime: node
+    schedule: "0 */6 * * *"
+    buildCommand: "true"
+    startCommand: node scripts/render-refresh.mjs
+    envVars:
+      - key: MARGINMAP_BASE_URL
+        value: https://marginmap.assistant.bd
+      - key: SOURCE_REFRESH_SECRET
+        sync: false
+      - key: MARGINMAP_SOURCE_IDS
+        sync: false
